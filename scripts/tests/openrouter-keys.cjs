@@ -87,6 +87,24 @@ test('each chat request uses the key its chat started with', async () => {
   assert.equal(app.clients.at(-1).openRouterApiKey, home.apiKey)
 })
 
+test('the free-only model filter is off by default and persists', () => {
+  const app = fixture({ 'openrouter.enabled': true })
+  assert.equal(app.config().openRouterFreeOnly, false)
+  app.setConfig({ openRouterFreeOnly: true })
+  assert.equal(app.settings.get('openrouter.freeOnly'), true)
+  assert.equal(app.config().openRouterFreeOnly, true)
+  app.setConfig({ openRouterModel: 'openrouter/free' })
+  assert.equal(app.config().openRouterFreeOnly, true, 'unrelated saves keep the filter')
+  app.setConfig({ openRouterFreeOnly: false })
+  assert.equal(app.config().openRouterFreeOnly, false)
+})
+
+test('free OpenRouter models are recognized by their id', () => {
+  const { isOpenRouterFreeModel } = loadTypeScript('src/shared/ipc.ts')
+  for (const id of ['openrouter/free', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-lightning:free']) assert.equal(isOpenRouterFreeModel(id), true, id)
+  for (const id of ['openai/gpt-6-astra', 'openrouter/auto', 'vendor/free-model', 'vendor/model:freebie']) assert.equal(isOpenRouterFreeModel(id), false, id)
+})
+
 test('stored keys are validated before they can be selected or sent', () => {
   assert.deepEqual(normalizeOpenRouterApiKeys([
     { id: 'a', label: '  Personal  ', apiKey: ' sk-or-v1-a ' },

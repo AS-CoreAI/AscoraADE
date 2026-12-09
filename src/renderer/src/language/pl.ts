@@ -276,6 +276,8 @@ const pl: Translation = {
   'composer.modelGroupAll': 'Wszystkie modele',
   'composer.modelGroupNoAccount': 'Bez konta',
   'composer.openRouterKey': 'Klucz API OpenRouter',
+  'composer.openRouterFreeOnly': 'Tylko darmowe',
+  'composer.openRouterFreeOnlyHint': 'Pokazuj i używaj tylko darmowych modeli OpenRouter (:free i openrouter/free). Płatny model zostaje zastąpiony przez openrouter/free.',
   'composer.modelLmStudio': 'Model (LM Studio)',
   'composer.send': 'Wyślij (Enter)',
   'status.resetsSoon': 'wkrótce reset',

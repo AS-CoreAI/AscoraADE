@@ -90,6 +90,8 @@ const uk: Translation = {
   'composer.modelGroupAll': 'Усі моделі',
   'composer.modelGroupNoAccount': 'Без облікового запису',
   'composer.openRouterKey': 'Ключ OpenRouter',
+  'composer.openRouterFreeOnly': 'Лише безкоштовні',
+  'composer.openRouterFreeOnlyHint': 'Показувати й використовувати лише безкоштовні моделі OpenRouter (:free та openrouter/free). Платна модель замінюється на openrouter/free.',
   'composer.modelGigachat': 'Модель (GigaChat)',
   'settings.providerOmniroute': 'OmniRoute (вбудований шлюз провайдерів)',
   'settings.omnirouteStopped': 'OmniRoute зупинено',

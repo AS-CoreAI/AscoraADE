@@ -276,6 +276,8 @@ const hi: Translation = {
   'composer.modelGroupAll': 'सभी मॉडल',
   'composer.modelGroupNoAccount': 'खाते की ज़रूरत नहीं',
   'composer.openRouterKey': 'OpenRouter API कुंजी',
+  'composer.openRouterFreeOnly': 'केवल मुफ़्त',
+  'composer.openRouterFreeOnlyHint': 'केवल मुफ़्त OpenRouter मॉडल (:free और openrouter/free) दिखाएँ और उपयोग करें। सशुल्क मॉडल को openrouter/free से बदल दिया जाता है।',
   'composer.modelLmStudio': 'मॉडल (LM Studio)',
   'composer.send': 'भेजें (Enter)',
   'status.resetsSoon': 'जल्द रीसेट',

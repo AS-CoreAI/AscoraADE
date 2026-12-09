@@ -56,6 +56,7 @@ import {
   WPROVIDER_SERVICE_INFO,
   isSshCapableProvider,
   normalizeGigachatAuthKey,
+  isOpenRouterFreeModel,
   normalizeOpenRouterApiKey,
   normalizeOpenRouterApiKeys,
   type OpenRouterApiKey
@@ -1376,6 +1377,7 @@ interface AppState {
   openRouterApiKeys: OpenRouterApiKey[]
   openRouterActiveKeyId: string
   openRouterModel: string
+  openRouterFreeOnly: boolean
   // Ant Ling
   antlingApiKey: string
   antlingModel: string
@@ -1610,6 +1612,7 @@ interface AppState {
   setOpenRouterApiKeys: (keys: OpenRouterApiKey[], activeKeyId?: string) => Promise<void>
   setOpenRouterActiveKeyId: (id: string) => Promise<void>
   setOpenRouterModel: (m: string) => void
+  setOpenRouterFreeOnly: (enabled: boolean) => void
   setAntLingApiKey: (apiKey: string) => Promise<void>
   setAntLingModel: (m: string) => void
   setAntLingReasoning: (value: LlmConfig['antlingReasoning']) => void
@@ -2013,6 +2016,7 @@ export const useApp = create<AppState>((set, get) => {
   openRouterApiKeys: DEFAULT_LLM_CONFIG.openRouterApiKeys,
   openRouterActiveKeyId: DEFAULT_LLM_CONFIG.openRouterActiveKeyId,
   openRouterModel: DEFAULT_LLM_CONFIG.openRouterModel,
+  openRouterFreeOnly: DEFAULT_LLM_CONFIG.openRouterFreeOnly,
   antlingApiKey: DEFAULT_LLM_CONFIG.antlingApiKey,
   antlingModel: DEFAULT_LLM_CONFIG.antlingModel,
   antlingReasoning: DEFAULT_LLM_CONFIG.antlingReasoning,
@@ -2233,6 +2237,7 @@ export const useApp = create<AppState>((set, get) => {
       openRouterApiKeys: cfg.openRouterApiKeys ?? [],
       openRouterActiveKeyId: cfg.openRouterActiveKeyId ?? '',
       openRouterModel: cfg.openRouterModel,
+      openRouterFreeOnly: cfg.openRouterFreeOnly === true,
       antlingApiKey: cfg.antlingApiKey ?? DEFAULT_LLM_CONFIG.antlingApiKey,
       antlingModel: cfg.antlingModel?.trim() || DEFAULT_LLM_CONFIG.antlingModel,
       antlingReasoning: cfg.antlingReasoning ?? DEFAULT_LLM_CONFIG.antlingReasoning,
@@ -3477,6 +3482,15 @@ export const useApp = create<AppState>((set, get) => {
     get().persistWorkspaceLlm()
   },
 
+  setOpenRouterFreeOnly(openRouterFreeOnly) {
+    set({ openRouterFreeOnly })
+    void api.llm.setConfig({ openRouterFreeOnly })
+    // A paid selection would contradict the filter; fall back to the free router.
+    if (openRouterFreeOnly && !isOpenRouterFreeModel(get().openRouterModel)) {
+      get().setOpenRouterModel(DEFAULT_LLM_CONFIG.openRouterModel)
+    }
+  },
+
   async setAntLingApiKey(apiKey) {
     const antlingApiKey = normalizeOpenRouterApiKey(apiKey)
     await api.llm.setConfig({ antlingApiKey })
@@ -4222,7 +4236,11 @@ export const useApp = create<AppState>((set, get) => {
     let computerSession: string | undefined
     const ollamaModel = get().ollamaModel
     const unslothModel = get().unslothModel
-    const orModel = get().openRouterModel
+    // With "free only" on, never start a run on a paid model, even one restored
+    // from a chat saved before the filter was enabled.
+    const orModel = get().openRouterFreeOnly && !isOpenRouterFreeModel(get().openRouterModel)
+      ? DEFAULT_LLM_CONFIG.openRouterModel
+      : get().openRouterModel
     // Fixed for the whole run, like the model, so switching another chat's key
     // cannot change the account this chat bills.
     const orKeyId = get().openRouterActiveKeyId

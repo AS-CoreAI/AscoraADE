@@ -3027,6 +3027,16 @@ button {
   background: var(--bg-hover);
   color: var(--accent);
 }
+.composer-check {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.composer-check input {
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
 .composer-attach-status {
   max-width: 180px;
   color: var(--text-muted);

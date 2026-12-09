@@ -272,6 +272,8 @@
   'composer.modelGroupAll': 'All models',
   'composer.modelGroupNoAccount': 'No account needed',
   'composer.openRouterKey': 'OpenRouter API key',
+  'composer.openRouterFreeOnly': 'Free only',
+  'composer.openRouterFreeOnlyHint': 'Show and use only free OpenRouter models (:free and openrouter/free). A paid model is replaced with openrouter/free.',
   'composer.modelLmStudio': 'Model (LM Studio)',
   'composer.send': 'Send (Enter)',
   'status.resetsSoon': 'resets soon',

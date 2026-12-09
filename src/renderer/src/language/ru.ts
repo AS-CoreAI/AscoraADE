@@ -274,6 +274,8 @@ const ru: Translation = {
   'composer.modelGroupAll': 'Все модели',
   'composer.modelGroupNoAccount': 'Без аккаунта',
   'composer.openRouterKey': 'Ключ OpenRouter',
+  'composer.openRouterFreeOnly': 'Только бесплатные',
+  'composer.openRouterFreeOnlyHint': 'Показывать и использовать только бесплатные модели OpenRouter (:free и openrouter/free). Платная модель заменяется на openrouter/free.',
   'composer.modelLmStudio': 'Модель (LM Studio)',
   'composer.send': 'Отправить (Enter)',
   'status.resetsSoon': 'скоро сбросится',

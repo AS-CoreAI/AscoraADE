@@ -654,6 +654,12 @@ export function normalizeOpenRouterApiKey(value: string): string {
   return stripWrappingQuotes(key).split(/\s+/)[0] ?? ''
 }
 
+/** OpenRouter's free variants carry the `:free` suffix; `openrouter/free`
+ * routes to one of them. */
+export function isOpenRouterFreeModel(id: string): boolean {
+  return id === 'openrouter/free' || id.endsWith(':free')
+}
+
 /** A named OpenRouter credential stored locally in the app settings. */
 export interface OpenRouterApiKey {
   /** Stable local identifier; never sent to OpenRouter. */
@@ -1180,6 +1186,8 @@ export interface LlmConfig {
   openRouterActiveKeyId: string
   /** Default OpenRouter model id used when selected. */
   openRouterModel: string
+  /** Offer and use only free OpenRouter models (`:free` and `openrouter/free`). */
+  openRouterFreeOnly: boolean
   /** Ant Ling API key for the OpenAI-compatible endpoint. */
   antlingApiKey: string
   /** Default Ant Ling model id used when selected. */
@@ -1279,6 +1287,7 @@ export const DEFAULT_LLM_CONFIG: LlmConfig = {
   openRouterApiKeys: [],
   openRouterActiveKeyId: '',
   openRouterModel: 'openrouter/free',
+  openRouterFreeOnly: false,
   antlingApiKey: '',
   antlingModel: ANT_LING_MODELS[0],
   antlingReasoning: '',

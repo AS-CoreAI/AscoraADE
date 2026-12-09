@@ -276,6 +276,8 @@ const ko: Translation = {
   'composer.modelGroupAll': '모든 모델',
   'composer.modelGroupNoAccount': '계정 불필요',
   'composer.openRouterKey': 'OpenRouter API 키',
+  'composer.openRouterFreeOnly': '무료만',
+  'composer.openRouterFreeOnlyHint': '무료 OpenRouter 모델(:free 및 openrouter/free)만 표시하고 사용합니다. 유료 모델은 openrouter/free로 바뀝니다.',
   'composer.modelLmStudio': '모델(LM Studio)',
   'composer.send': '보내기(Enter)',
   'status.resetsSoon': '곧 초기화',

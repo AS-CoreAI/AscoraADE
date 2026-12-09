@@ -14,6 +14,7 @@ import {
   DEFAULT_LLM_CONFIG,
   WPROVIDER_SERVICE_INFO,
   WPROVIDER_SERVICES,
+  isOpenRouterFreeModel,
   isSshCapableProvider,
   CODEX_REASONING_LEVELS,
   COPILOT_PERMISSION_MODES,
@@ -219,24 +220,22 @@ export function openRouterModelOptions(models: string[], selectedModel: string):
     })
 }
 
-/** OpenRouter's free variants carry the `:free` suffix; `openrouter/free`
- * routes to one of them. Free models come first (router, then by name), the
- * rest keep the API order. */
-export function isOpenRouterFreeModel(id: string): boolean {
-  return id === 'openrouter/free' || id.endsWith(':free')
-}
+export { isOpenRouterFreeModel }
 
+/** Free models come first (router, then by name); the rest keep the API order. */
 export function openRouterModelGroups(options: string[]): { free: string[]; other: string[] } {
   const free = options.filter(isOpenRouterFreeModel)
     .sort((a, b) => (a === 'openrouter/free' ? -1 : b === 'openrouter/free' ? 1 : a.localeCompare(b)))
   return { free, other: options.filter((id) => !isOpenRouterFreeModel(id)) }
 }
 
-/** `<option>` list for an OpenRouter `<select>`, with free models in their own group. */
-export function OpenRouterModelOptions({ options }: { options: string[] }): JSX.Element {
+/** `<option>` list for an OpenRouter `<select>`, with free models in their own
+ * group; with `freeOnly`, the paid models are left out entirely. */
+export function OpenRouterModelOptions({ options, freeOnly = false }: { options: string[]; freeOnly?: boolean }): JSX.Element {
   const language = useApp((s) => s.appLanguage)
   const { free, other } = openRouterModelGroups(options)
   const render = (ids: string[]): JSX.Element[] => ids.map((id) => <option key={id} value={id}>{id}</option>)
+  if (freeOnly) return <>{render(free)}</>
   if (free.length === 0) return <>{render(other)}</>
   return (
     <>
@@ -312,6 +311,15 @@ export function Composer({ showFolder = true }: { showFolder?: boolean }): JSX.E
   const openRouterApiKeys = useApp((s) => s.openRouterApiKeys)
   const openRouterActiveKeyId = useApp((s) => s.openRouterActiveKeyId)
   const setOpenRouterActiveKeyId = useApp((s) => s.setOpenRouterActiveKeyId)
+  const openRouterFreeOnly = useApp((s) => s.openRouterFreeOnly)
+  const setOpenRouterFreeOnly = useApp((s) => s.setOpenRouterFreeOnly)
+  // A chat saved with a paid model may be reopened while "free only" is on: show
+  // and keep a free selection instead of a value the filtered list cannot hold.
+  useEffect(() => {
+    if (provider === 'openrouter' && openRouterFreeOnly && openRouterModel && !isOpenRouterFreeModel(openRouterModel)) {
+      setOpenRouterModel(DEFAULT_LLM_CONFIG.openRouterModel)
+    }
+  }, [provider, openRouterFreeOnly, openRouterModel, setOpenRouterModel])
   const codexModel = useApp((s) => s.codexModel)
   const setCodexModel = useApp((s) => s.setCodexModel)
   const codexReasoning = useApp((s) => s.codexReasoning)
@@ -1116,13 +1124,25 @@ export function Composer({ showFolder = true }: { showFolder?: boolean }): JSX.E
           />
         ) : provider === 'openrouter' ? (
           <>
+            <label
+              className={`composer-tool composer-check${openRouterFreeOnly ? ' active' : ''}`}
+              title={t('composer.openRouterFreeOnlyHint')}
+            >
+              <input
+                type="checkbox"
+                className="openrouter-free-only"
+                checked={openRouterFreeOnly}
+                onChange={(e) => setOpenRouterFreeOnly(e.target.checked)}
+              />
+              {t('composer.openRouterFreeOnly')}
+            </label>
             <select
               className="composer-select"
               value={openRouterModel || modelOptions[0]}
               onChange={(e) => setOpenRouterModel(e.target.value)}
               title={t('composer.modelOpenRouter')}
             >
-              <OpenRouterModelOptions options={modelOptions} />
+              <OpenRouterModelOptions options={modelOptions} freeOnly={openRouterFreeOnly} />
             </select>
             {openRouterApiKeys.length > 1 && <select
               className="composer-select"

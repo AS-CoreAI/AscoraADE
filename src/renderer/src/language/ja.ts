@@ -276,6 +276,8 @@ const ja: Translation = {
   'composer.modelGroupAll': 'すべてのモデル',
   'composer.modelGroupNoAccount': 'アカウント不要',
   'composer.openRouterKey': 'OpenRouter APIキー',
+  'composer.openRouterFreeOnly': '無料のみ',
+  'composer.openRouterFreeOnlyHint': '無料の OpenRouter モデル（:free と openrouter/free）だけを表示・使用します。有料モデルは openrouter/free に置き換えられます。',
   'composer.modelLmStudio': 'モデル（LM Studio）',
   'composer.send': '送信（Enter）',
   'status.resetsSoon': 'まもなくリセット',

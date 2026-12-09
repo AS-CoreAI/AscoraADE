@@ -1970,6 +1970,8 @@ function OpenRouterPanel(): JSX.Element {
   const t = useT()
   const openRouterModel = useApp((s) => s.openRouterModel)
   const setOpenRouterModel = useApp((s) => s.setOpenRouterModel)
+  const openRouterFreeOnly = useApp((s) => s.openRouterFreeOnly)
+  const setOpenRouterFreeOnly = useApp((s) => s.setOpenRouterFreeOnly)
 
   const modelOptions = openRouterModelOptions(models, openRouterModel)
 
@@ -1982,11 +1984,20 @@ function OpenRouterPanel(): JSX.Element {
           value={openRouterModel || modelOptions[0]}
           onChange={(e) => setOpenRouterModel(e.target.value)}
         >
-          <OpenRouterModelOptions options={modelOptions} />
+          <OpenRouterModelOptions options={modelOptions} freeOnly={openRouterFreeOnly} />
         </select>
         <span className="field-hint">
           {t('settings.defaultModel', { model: DEFAULT_LLM_CONFIG.openRouterModel })}
         </span>
+      </label>
+      <label className="field-row" style={{ alignItems: 'center' }} title={t('composer.openRouterFreeOnlyHint')}>
+        <input
+          type="checkbox"
+          className="openrouter-free-only-setting"
+          checked={openRouterFreeOnly}
+          onChange={(e) => setOpenRouterFreeOnly(e.target.checked)}
+        />
+        <span className="field-hint">{t('composer.openRouterFreeOnly')}</span>
       </label>
 
       <div className={`conn-line ${connection}`}>

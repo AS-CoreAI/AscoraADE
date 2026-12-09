@@ -387,6 +387,8 @@ const fr: Translation = {
   'composer.modelGroupAll': 'Tous les modèles',
   'composer.modelGroupNoAccount': 'Sans compte',
   'composer.openRouterKey': 'Clé API OpenRouter',
+  'composer.openRouterFreeOnly': 'Gratuits uniquement',
+  'composer.openRouterFreeOnlyHint': 'Afficher et utiliser uniquement les modèles OpenRouter gratuits (:free et openrouter/free). Un modèle payant est remplacé par openrouter/free.',
   'settings.providerOmniroute': 'OmniRoute (passerelle de fournisseurs intégrée)',
   'settings.omnirouteStopped': 'OmniRoute est arrêté',
   'settings.omnirouteStarting': 'Démarrage d’OmniRoute…',

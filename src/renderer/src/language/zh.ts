@@ -276,6 +276,8 @@ const zh: Translation = {
   'composer.modelGroupAll': '全部模型',
   'composer.modelGroupNoAccount': '无需账号',
   'composer.openRouterKey': 'OpenRouter API 密钥',
+  'composer.openRouterFreeOnly': '仅免费',
+  'composer.openRouterFreeOnlyHint': '仅显示和使用免费的 OpenRouter 模型（:free 和 openrouter/free）。付费模型会被替换为 openrouter/free。',
   'composer.modelLmStudio': '模型（LM Studio）',
   'composer.send': '发送（Enter）',
   'status.resetsSoon': '即将重置',

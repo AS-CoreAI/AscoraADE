@@ -129,6 +129,8 @@ export function readConfig(): LlmConfig {
     openRouterActiveKeyId,
     openRouterModel:
       store.getSetting<string>('openrouter.model') ?? DEFAULT_LLM_CONFIG.openRouterModel,
+    openRouterFreeOnly:
+      store.getSetting<boolean>('openrouter.freeOnly') ?? DEFAULT_LLM_CONFIG.openRouterFreeOnly,
     antlingApiKey: normalizeOpenRouterApiKey(
       store.getSetting<string>('antling.apiKey') ?? DEFAULT_LLM_CONFIG.antlingApiKey
     ),
@@ -263,6 +265,9 @@ export function registerLlmHandlers(): void {
         storedOpenRouterApiKeys(store),
         patch.openRouterActiveKeyId
       )
+    }
+    if (typeof patch.openRouterFreeOnly === 'boolean') {
+      store.setSetting('openrouter.freeOnly', patch.openRouterFreeOnly)
     }
     if (typeof patch.openRouterModel === 'string') {
       store.setSetting('openrouter.model', patch.openRouterModel.trim())
