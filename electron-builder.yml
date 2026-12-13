@@ -3,6 +3,7 @@ productName: Ascora ADE
 copyright: Copyright © 2026 ASCoreAI (ascoreai.com)
 
 npmRebuild: false
+artifactBuildStarted: scripts/build/nsis-templates.mjs
 afterPack: scripts/omniroute/after-pack.cjs
 
 # Canonical release channel. Normal local builds use --publish never;
@@ -92,8 +93,8 @@ nsis:
 
 portable:
   artifactName: Ascora-ADE-Portable-${version}.${ext}
-  # Stable unpack dir so the ~1.2 GB uncompressed OmniRoute resource tree is not
-  # re-extracted on every portable launch.
+  # scripts/build/portable-cache.nsh keeps one verified package under
+  # %LOCALAPPDATA%\ascora-ade\portable, separate from the legacy TEMP folder.
   unpackDirName: ascora-ade
 
 linux:

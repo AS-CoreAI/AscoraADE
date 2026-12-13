@@ -23,6 +23,7 @@ import {
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BUILTIN_PATCHES, applyBuiltinPatches } from './vendor-patches.mjs'
+import { enforceVendorPathLimit } from './vendor-paths.mjs'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(SCRIPT_DIR, '..', '..')
@@ -72,6 +73,15 @@ function fail(msg) {
   process.exit(1)
 }
 
+/** Windows installers cannot copy paths over 260 characters (see vendor-paths.mjs). */
+function checkPaths(root) {
+  try {
+    enforceVendorPathLimit(root, log)
+  } catch (error) {
+    fail(error instanceof Error ? error.message : String(error))
+  }
+}
+
 function run(cmd, argv, opts) {
   const res = crossSpawn.sync(cmd, argv, { stdio: 'inherit', ...opts })
   if (res.error) fail(`${cmd} failed to start: ${res.error.message}`)
@@ -105,6 +115,8 @@ if (args.has('--ensure') && existsSync(MANIFEST)) {
     JSON.stringify(manifestBuiltinPatches) === JSON.stringify(expectedBuiltinPatches)
   ) {
     log(`already vendored ${pin.name}@${pin.version} — verifying boot`)
+    // Also repairs artifacts vendored before the Windows path limit was enforced.
+    checkPaths(OUT)
     smokeVendored()
     process.exit(0)
   }
@@ -116,6 +128,7 @@ if (args.has('--ensure') && existsSync(MANIFEST)) {
     const pending = BUILTIN_PATCHES.slice(manifestBuiltinPatches.length)
     applyBuiltinPatches(OUT, pending, log)
     writeFileSync(MANIFEST, JSON.stringify({ ...manifest, builtinPatches: expectedBuiltinPatches }, null, 2))
+    checkPaths(OUT)
     smokeVendored()
     process.exit(0)
   }
@@ -327,6 +340,9 @@ if (!resumeStaging) {
 // 4. Assertions
 // ---------------------------------------------------------------------------
 log('running assertions…')
+// The one layout change vendoring makes: long entries of pnpm stores bundled
+// inside packages get short names so every path fits Windows installers.
+checkPaths(STAGING)
 
 let totalFiles = 0
 let totalBytes = 0

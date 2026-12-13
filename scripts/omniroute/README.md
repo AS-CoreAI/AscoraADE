@@ -75,7 +75,10 @@ app's no-native-build-pipeline stance is preserved. Kept binaries are listed in
 `VENDOR_MANIFEST.json.keptNative`.
 
 **Hard assertions:** no `*.node` outside the allowlist; the `bin` entry from their
-`package.json` exists. `dist:*` runs `omniroute:ensure` first, and a failed vendor smoke
+`package.json` exists. No vendored path exceeds 170 characters: Windows installers copy with
+260-character APIs, and a per-user install adds about 64 characters plus the user name.
+pnpm stores that packages bundle inside their own folders are renamed to short hashes
+first (`vendor-paths.mjs`), and `--ensure` applies the same repair to an existing tree. `dist:*` runs `omniroute:ensure` first, and a failed vendor smoke
 deletes the manifest. The `afterPack` hook also boots the copied resources twice and
 checks API/storage persistence plus JSON/SSE chat and native tool routing against a
 local fixture before and after restart; a failure rejects packaging. Native builds use the

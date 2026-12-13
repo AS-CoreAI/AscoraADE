@@ -95,6 +95,39 @@ test('The pinned sharp shim keeps boot alive without @img and defers the origina
   assert.throws(() => applyBuiltinPatches(root, [patch]), /expected 10 exact occurrences, found 0/)
 })
 
+test('Bundled pnpm stores get short names so Windows installers can copy every file', async (t) => {
+  const { shortenBundledPnpmStores, longestRelativePath, enforceVendorPathLimit, MAX_VENDOR_PATH } = await import('../omniroute/vendor-paths.mjs')
+  const root = temporary(t)
+  const entry = 'react-medium-image-zoom@5.4.9_react-dom@19.3.1_react@19.3.1__react@19.3.1'
+  const dist = path.join(root, 'node_modules', 'fumadocs-ui', 'dist')
+  const target = path.join(dist, 'node_modules', '.pnpm', entry, 'node_modules', 'react-medium-image-zoom', 'dist', 'utils')
+  fs.mkdirSync(target, { recursive: true })
+  fs.writeFileSync(path.join(target, 'get-img-object-fit-style.js'), 'module.exports = "zoom"')
+  fs.mkdirSync(path.join(dist, 'components'))
+  const importer = path.join(dist, 'components', 'image-zoom.js')
+  fs.writeFileSync(importer, `module.exports = require("../node_modules/.pnpm/${entry}/node_modules/react-medium-image-zoom/dist/utils/get-img-object-fit-style.js")`)
+  // A top-level store is not a bundled one and must keep its layout.
+  const topLevel = path.join(root, 'node_modules', '.pnpm', 'some-package@1.0.0_peer-package@2.0.0', 'index.js')
+  fs.mkdirSync(path.dirname(topLevel), { recursive: true })
+  fs.writeFileSync(topLevel, '')
+  const before = longestRelativePath(root).length
+
+  const changes = shortenBundledPnpmStores(root)
+  assert.equal(changes.length, 1)
+  assert.match(changes[0].to, /^p[0-9a-f]{10}$/)
+  assert.equal(fs.existsSync(path.join(dist, 'node_modules', '.pnpm', entry)), false)
+  assert.equal(require(importer), 'zoom', 'the bundle still resolves the renamed store')
+  assert.ok(fs.existsSync(topLevel))
+  assert.ok(longestRelativePath(root).length < before - 50)
+  assert.deepEqual(shortenBundledPnpmStores(root), [], 'a second run changes nothing')
+
+  // The vendor step refuses trees whose paths would still overflow an install.
+  const deep = path.join(root, 'node_modules', 'x'.repeat(MAX_VENDOR_PATH))
+  fs.mkdirSync(deep)
+  fs.writeFileSync(path.join(deep, 'index.js'), '')
+  assert.throws(() => enforceVendorPathLimit(root), /Windows installers cannot copy it/)
+})
+
 test('Patch-count mismatch leaves all chunks untouched', async (t) => {
   const { BUILTIN_PATCHES, applyBuiltinPatches } = await import('../omniroute/vendor-patches.mjs')
   const patch = BUILTIN_PATCHES.find(item => item.id === 'omp-credentials-node-sqlite')

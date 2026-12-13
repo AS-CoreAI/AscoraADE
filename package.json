@@ -30,6 +30,7 @@
     "vpn:vendor": "node scripts/vpn/vendor.mjs",
     "vpn:ensure": "node scripts/vpn/vendor.mjs --ensure",
     "vpn:auth": "node scripts/vpn/prepare-auth.mjs",
+    "nsis:patch": "node scripts/build/nsis-templates.mjs",
     "dist:win": "npm run vpn:auth && npm run omniroute:ensure && npm run vpn:ensure && electron-vite build && electron-builder --win",
     "dist:linux": "npm run omniroute:ensure && electron-vite build && electron-builder --linux",
     "postinstall": "install-electron && npm run rebuild:optional"
